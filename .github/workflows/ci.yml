@@ -94,9 +94,13 @@ jobs:
         run: |
           docker build -t diet-analysis:ci backend
 
-      - name: Run container to reproduce outputs inside CI and mount outputs to workspace
+      - name: Run container (ensure host folder owned by UID 1000)
         run: |
+          # create host output folder (workspace path)
           mkdir -p backend/output
+          # change ownership to UID 1000 inside runner so the non-root appuser can write
+          sudo chown -R 1000:1000 backend/output || true
+          # run the container (mount host folder)
           docker run --rm -v "${{ github.workspace }}/backend/output":/app/output diet-analysis:ci
 
       - name: Verify outputs produced by container
